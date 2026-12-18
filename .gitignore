@@ -1,0 +1,10 @@
+.DS_Store
+*.log
+
+.claude/
+deploy/
+
+*.blend1
+*.blend2
+
+blender/*.blend

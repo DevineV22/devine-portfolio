@@ -1,0 +1,15 @@
+node_modules
+dist
+dist-ssr
+*.tsbuildinfo
+.DS_Store
+*.local
+.vite
+.playwright-mcp
+*.log
+
+public/works/*
+!public/works/covers/
+
+.claude/
+deploy/
