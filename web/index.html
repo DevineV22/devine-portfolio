@@ -15,8 +15,50 @@
       href="https://fonts.googleapis.com/css2?family=Mansalva&family=Cormorant+Upright:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
+    <style>
+      .crt{position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden}
+      .crt-half{position:absolute;left:0;right:0;height:50.5%;background:#0b0b0e;overflow:hidden;will-change:transform}
+      .crt-top{top:0}.crt-bot{bottom:0}
+      .crt-half::before{content:"";position:absolute;inset:-50%;opacity:.09;
+        background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        animation:crt-drift 14s linear infinite}
+      .crt-half::after{content:"";position:absolute;inset:0;
+        background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 1px,transparent 1px 3px)}
+      .crt-roll{position:absolute;left:0;right:0;height:30vh;top:-30vh;z-index:1;
+        background:linear-gradient(transparent,rgba(255,255,255,.025),transparent);animation:crt-roll 6s linear infinite}
+      .crt-osd{position:absolute;top:28px;left:32px;z-index:2;font:600 14px/1 ui-monospace,Menlo,monospace;
+        letter-spacing:.12em;color:rgba(170,220,185,.75);animation:crt-breathe 2.4s ease-in-out infinite}
+      .crt-bar{position:absolute;left:50%;bottom:44px;z-index:2;width:min(260px,50vw);height:2px;transform:translateX(-50%);
+        background:rgba(255,255,255,.08)}
+      .crt-bar i{display:block;height:100%;width:calc(var(--p,0)*1%);background:rgba(200,235,210,.6);transition:width .3s ease}
+      .crt-beam{position:absolute;top:50%;left:0;right:0;height:1px;z-index:3;background:rgba(200,235,210,.35);
+        transform:scaleX(0);opacity:0}
+      .crt.on .crt-osd,.crt.on .crt-bar,.crt.on .crt-roll{transition:opacity .25s;opacity:0}
+      .crt.on .crt-beam{animation:crt-beam .7s ease-out forwards}
+      .crt.on .crt-top{animation:crt-up .6s .3s cubic-bezier(.65,0,.35,1) forwards}
+      .crt.on .crt-bot{animation:crt-down .6s .3s cubic-bezier(.65,0,.35,1) forwards}
+      @keyframes crt-drift{to{transform:translate(160px,160px)}}
+      @keyframes crt-roll{to{transform:translateY(140vh)}}
+      @keyframes crt-breathe{50%{opacity:.4}}
+      @keyframes crt-beam{0%{opacity:0;transform:scaleX(0)}40%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1)}}
+      @keyframes crt-up{to{transform:translateY(-101%)}}
+      @keyframes crt-down{to{transform:translateY(101%)}}
+      @media (prefers-reduced-motion:reduce){
+        .crt-half::before,.crt-roll,.crt-osd{animation:none}
+        .crt.on{transition:opacity .5s;opacity:0}
+        .crt.on .crt-beam,.crt.on .crt-top,.crt.on .crt-bot{animation:none}
+      }
+    </style>
   </head>
   <body>
+    <div id="crt" class="crt" aria-hidden="true">
+      <div class="crt-half crt-top"></div>
+      <div class="crt-half crt-bot"></div>
+      <div class="crt-roll"></div>
+      <div class="crt-osd">CH 01</div>
+      <div class="crt-bar"><i></i></div>
+      <div class="crt-beam"></div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

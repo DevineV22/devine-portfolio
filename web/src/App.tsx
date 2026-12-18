@@ -7,6 +7,7 @@ import NoiseOverlay from './ui/NoiseOverlay'
 import Resume from './ui/Resume'
 import Works from './ui/Works'
 import LoadingScreen from './ui/LoadingScreen'
+import Cursor from './ui/Cursor'
 
 const COPY = {
   title: "About Devine",
@@ -74,6 +75,7 @@ export default function App() {
   return (
     <>
       <LoadingScreen />
+      <Cursor />
 
       <div className="scene-bg">
         <Canvas

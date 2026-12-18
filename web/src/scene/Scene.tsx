@@ -1,7 +1,8 @@
 import { Suspense, useMemo, useRef, useEffect, type MutableRefObject } from 'react'
 import { useThree, useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
-import { EffectComposer, Bloom, DepthOfField, SMAA } from '@react-three/postprocessing'
+import { EffectComposer, Bloom, DepthOfField, SMAA, ChromaticAberration } from '@react-three/postprocessing'
+import { CRT_ON_EVENT } from '../ui/crt'
 import * as THREE from 'three'
 import Env from './Env'
 import { FOCUS_POINTS, FRAMES_PER_NODE } from '../data/focusPoints'
@@ -467,6 +468,28 @@ function Post2({
   }
 
   const dofRef = useRef<any>(null)
+
+  const glitch = { duration: 0.9, strength: 0.004 }
+  const caOffset = useMemo(() => new THREE.Vector2(0, 0), [])
+  const glitchStart = useRef(-1)
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const onCrt = () => (glitchStart.current = performance.now())
+    window.addEventListener(CRT_ON_EVENT, onCrt)
+    return () => window.removeEventListener(CRT_ON_EVENT, onCrt)
+  }, [])
+  useFrame(() => {
+    if (glitchStart.current < 0) return
+    const t = (performance.now() - glitchStart.current) / 1000
+    if (t > glitch.duration) {
+      caOffset.set(0, 0)
+      glitchStart.current = -1
+      return
+    }
+    const a = glitch.strength * Math.sin((Math.PI * t) / glitch.duration)
+    caOffset.set(a, a * 0.3)
+  })
+
   useFrame(() => {
     const e = dofRef.current
     if (!e) return
@@ -501,6 +524,7 @@ function Post2({
         luminanceThreshold={post.bloomThreshold}
         luminanceSmoothing={0.3}
       />
+      <ChromaticAberration offset={caOffset} radialModulation={false} modulationOffset={0} />
       <SMAA />
     </EffectComposer>
   )

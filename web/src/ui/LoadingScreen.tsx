@@ -1,48 +1,35 @@
 import { useEffect, useRef, useState } from 'react'
 import { useProgress } from '@react-three/drei'
+import { CRT_ON_EVENT } from './crt'
+
+const TURN_ON_MS = 900
 
 export default function LoadingScreen() {
   const { progress } = useProgress()
-  const [reached, setReached] = useState(false)
-  const [hiding, setHiding] = useState(false)
-  const [removed, setRemoved] = useState(false)
+  const [done, setDone] = useState(false)
   const peak = useRef(0)
-  peak.current = Math.max(peak.current, Math.min(Math.max(progress, 0), 100))
 
   useEffect(() => {
-    if (progress >= 100) setReached(true)
+    peak.current = Math.max(peak.current, Math.min(Math.max(progress, 0), 100))
+    document.getElementById('crt')?.style.setProperty('--p', String(peak.current))
+    if (progress >= 100) setDone(true)
   }, [progress])
 
   useEffect(() => {
-    if (!reached) return
-    const t1 = setTimeout(() => setHiding(true), 400)
-    const t2 = setTimeout(() => setRemoved(true), 1100)
+    if (!done) return
+    const el = document.getElementById('crt')
+    if (!el) return
+    let removeTimer = 0
+    const start = window.setTimeout(() => {
+      el.classList.add('on')
+      window.dispatchEvent(new Event(CRT_ON_EVENT))
+      removeTimer = window.setTimeout(() => el.remove(), TURN_ON_MS)
+    }, 150)
     return () => {
-      clearTimeout(t1)
-      clearTimeout(t2)
+      clearTimeout(start)
+      clearTimeout(removeTimer)
     }
-  }, [reached])
+  }, [done])
 
-  if (removed) return null
-
-  const R = 34
-  const C = 2 * Math.PI * R
-  const offset = C * (1 - peak.current / 100)
-
-  return (
-    <div className={`loading-screen${hiding ? ' is-hidden' : ''}`} aria-hidden="true">
-      <div className="loading-ring">
-        <svg viewBox="0 0 80 80">
-          <circle className="lr-track" cx="40" cy="40" r={R} />
-          <circle
-            className="lr-arc"
-            cx="40"
-            cy="40"
-            r={R}
-            style={{ strokeDasharray: C, strokeDashoffset: offset }}
-          />
-        </svg>
-      </div>
-    </div>
-  )
+  return null
 }
